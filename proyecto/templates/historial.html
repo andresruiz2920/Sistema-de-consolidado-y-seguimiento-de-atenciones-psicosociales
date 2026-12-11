@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Historial · {{ aprendiz.apellidos }} {{ aprendiz.nombres }}{% endblock %}
+{% block page_title %}Historial del aprendiz{% endblock %}
+{% block page_sub %}Atenciones y seguimientos registrados{% endblock %}
+
+{% block content %}
+<!-- Ficha del aprendiz -->
+<div class="card" style="display:flex;gap:1.5rem;align-items:flex-start;flex-wrap:wrap;margin-bottom:1.5rem">
+  <div style="width:56px;height:56px;border-radius:16px;background:var(--verde-claro);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#39A900" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+  </div>
+  <div style="flex:1">
+    <h1 style="margin-bottom:.2rem">{{ aprendiz.apellidos }}, {{ aprendiz.nombres }}</h1>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.5rem">
+      <span class="chip chip-gris">{{ aprendiz.tipo_documento }} {{ aprendiz.numero_documento }}</span>
+      {% if aprendiz.coordinacion %}<span class="chip chip-verde">{{ aprendiz.coordinacion }}</span>{% endif %}
+      {% if aprendiz.programa %}<span class="chip chip-azul">{{ aprendiz.programa }}</span>{% endif %}
+    </div>
+    <p style="color:#6c757d;font-size:.85rem">
+      {% if aprendiz.ficha %}Ficha: <strong>{{ aprendiz.ficha }}</strong> · {% endif %}
+      {% if aprendiz.autorizacion_datos_fecha %}Autorización datos: <strong>{{ aprendiz.autorizacion_datos_fecha }}</strong>{% endif %}
+    </p>
+  </div>
+  <a href="{% url 'web:nueva_atencion' %}?aprendiz={{ aprendiz.pk }}" class="btn btn-primary">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+    Nueva atención
+  </a>
+</div>
+
+<!-- Timeline atenciones -->
+{% if atenciones %}
+<h2 style="margin-bottom:1rem;color:#2c3e50">
+  <span style="background:var(--verde-claro);color:#2d8600;padding:.25rem .7rem;border-radius:999px;font-size:.85rem;margin-right:.5rem">{{ atenciones|length }}</span>
+  Atenciones registradas
+</h2>
+<div class="timeline">
+  {% for at in atenciones %}
+  <div class="timeline-item">
+    <div class="timeline-dot"></div>
+    <div class="timeline-card">
+      <div class="timeline-meta">
+        <strong style="color:#2c3e50">{{ at.fecha }}</strong>
+        <span>·</span>
+        <span>{{ at.profesional.nombre_completo }}</span>
+        {% if at.coordinacion %}<span>·</span><span class="chip chip-verde" style="font-size:.72rem">{{ at.coordinacion }}</span>{% endif %}
+      </div>
+      <p style="font-weight:600;color:#2c3e50;margin-bottom:.3rem">{{ at.motivo_consulta }}</p>
+      {% if at.observaciones %}<p style="font-size:.88rem;color:#5a6a7a">{{ at.observaciones }}</p>{% endif %}
+
+      {% if at.seguimientos.all %}
+      <div style="margin-top:.9rem">
+        <div style="font-size:.78rem;font-weight:700;color:#39A900;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.4rem">
+          {{ at.seguimientos.all|length }} seguimiento{{ at.seguimientos.all|length|pluralize }}
+        </div>
+        {% for seg in at.seguimientos.all %}
+        <div class="seg-item">
+          <div class="seg-meta">{{ seg.fecha }} · {{ seg.profesional.nombre_completo }}</div>
+          <p style="font-size:.87rem;color:#3a4a3a">{{ seg.observaciones }}</p>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <div style="margin-top:.9rem">
+        <a href="{% url 'web:nuevo_seguimiento' at.pk %}" class="btn btn-outline btn-sm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          Registrar seguimiento
+        </a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card" style="text-align:center;padding:2.5rem">
+  <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#c8d8b8" stroke-width="1.5" style="margin-bottom:.75rem"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+  <p style="color:#aaa;margin-bottom:1rem">Este aprendiz no tiene atenciones registradas aún.</p>
+  <a href="{% url 'web:nueva_atencion' %}?aprendiz={{ aprendiz.pk }}" class="btn btn-primary">Registrar primera atención</a>
+</div>
+{% endif %}
+
+<div style="margin-top:1.5rem">
+  <a href="{% url 'web:buscar_aprendiz' %}" class="btn btn-secondary">← Volver a búsqueda</a>
+</div>
+{% endblock %}

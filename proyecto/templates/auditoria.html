@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Auditoría · Psicosocial SENA{% endblock %}
+{% block page_title %}Registro de Auditoría{% endblock %}
+{% block page_sub %}Historial de acciones realizadas en el sistema{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom:1.5rem">
+  <form method="get" style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:flex-end">
+    <div class="form-group" style="flex:1;min-width:130px;margin:0">
+      <label>Desde</label>
+      <input name="desde" type="date" value="{{ desde }}">
+    </div>
+    <div class="form-group" style="flex:1;min-width:130px;margin:0">
+      <label>Hasta</label>
+      <input name="hasta" type="date" value="{{ hasta }}">
+    </div>
+    <div class="form-group" style="flex:2;min-width:160px;margin:0">
+      <label>Acción</label>
+      <input name="accion" type="text" placeholder="LOGIN, CREAR_ATENCION…" value="{{ accion }}">
+    </div>
+    <button type="submit" class="btn btn-primary">Filtrar</button>
+    {% if desde or hasta or accion %}<a href="{% url 'web:auditoria' %}" class="btn btn-secondary">Limpiar</a>{% endif %}
+  </form>
+</div>
+
+<div class="card">
+  {% if eventos %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Fecha y hora</th>
+          <th>Usuario</th>
+          <th>Acción</th>
+          <th>Recurso</th>
+          <th>IP</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in eventos %}
+        <tr>
+          <td style="white-space:nowrap;font-size:.82rem">{{ e.fecha_hora|date:"d/m/Y H:i" }}</td>
+          <td>{{ e.usuario.nombre_completo|default:"—" }}</td>
+          <td>
+            {% if "LOGIN" in e.accion %}<span class="chip chip-azul">{{ e.accion }}</span>
+            {% elif "CREAR" in e.accion %}<span class="chip chip-verde">{{ e.accion }}</span>
+            {% elif "FALLIDO" in e.accion or "DENY" in e.accion %}<span class="chip" style="background:#fdecea;color:#c0392b">{{ e.accion }}</span>
+            {% else %}<span class="chip chip-gris">{{ e.accion }}</span>{% endif %}
+          </td>
+          <td style="font-size:.85rem">{{ e.recurso }}{% if e.recurso_id %} #{{ e.recurso_id }}{% endif %}</td>
+          <td style="font-size:.78rem;color:#aaa">{{ e.ip|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if page_obj.has_other_pages %}
+  <div style="margin-top:1rem;display:flex;gap:.5rem;align-items:center">
+    {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}&desde={{ desde }}&hasta={{ hasta }}&accion={{ accion }}" class="btn btn-secondary btn-sm">← Anterior</a>
+    {% endif %}
+    <span style="font-size:.82rem;color:#888">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}&desde={{ desde }}&hasta={{ hasta }}&accion={{ accion }}" class="btn btn-secondary btn-sm">Siguiente →</a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% else %}
+  <div style="text-align:center;padding:2rem">
+    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#c8d8b8" stroke-width="1.5" style="margin-bottom:.75rem"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+    <p style="color:#aaa">Sin eventos para los filtros seleccionados.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Nuevo Aprendiz · Psicosocial SENA{% endblock %}
+{% block page_title %}Registrar Aprendiz{% endblock %}
+{% block page_sub %}Crea el perfil de un nuevo aprendiz en el sistema{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:720px">
+  <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:1.5rem">
+    <div style="width:44px;height:44px;border-radius:12px;background:var(--verde-claro);display:flex;align-items:center;justify-content:center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#39A900" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </div>
+    <div>
+      <div style="font-weight:700;color:#2c3e50">Nuevo aprendiz</div>
+      <div style="font-size:.8rem;color:#6c757d">El tipo y número de documento deben ser únicos en el sistema.</div>
+    </div>
+  </div>
+
+  {% if errores %}
+  <div class="alert alert-error">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+    <div>{% for campo, msgs in errores.items %}<strong>{{ campo }}:</strong> {% for m in msgs %}{{ m }} {% endfor %}<br>{% endfor %}</div>
+  </div>
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Tipo de documento *</label>
+        <select name="tipo_documento" required>
+          <option value="">— Selecciona —</option>
+          <option value="CC" {% if datos.tipo_documento == "CC" %}selected{% endif %}>Cédula de ciudadanía</option>
+          <option value="TI" {% if datos.tipo_documento == "TI" %}selected{% endif %}>Tarjeta de identidad</option>
+          <option value="CE" {% if datos.tipo_documento == "CE" %}selected{% endif %}>Cédula de extranjería</option>
+          <option value="PA" {% if datos.tipo_documento == "PA" %}selected{% endif %}>Pasaporte</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Número de documento *</label>
+        <input name="numero_documento" type="text" required value="{{ datos.numero_documento|default:'' }}" placeholder="Ej: 1234567890">
+      </div>
+      <div class="form-group">
+        <label>Nombres *</label>
+        <input name="nombres" type="text" required value="{{ datos.nombres|default:'' }}" placeholder="Nombres del aprendiz">
+      </div>
+      <div class="form-group">
+        <label>Apellidos *</label>
+        <input name="apellidos" type="text" required value="{{ datos.apellidos|default:'' }}" placeholder="Apellidos del aprendiz">
+      </div>
+      <div class="form-group">
+        <label>Programa de formación</label>
+        <input name="programa" type="text" value="{{ datos.programa|default:'' }}" placeholder="Ej: Análisis y Desarrollo de Software">
+      </div>
+      <div class="form-group">
+        <label>Número de ficha</label>
+        <input name="ficha" type="text" value="{{ datos.ficha|default:'' }}" placeholder="Ej: 2460001">
+      </div>
+      <div class="form-group">
+        <label>Coordinación</label>
+        <select name="coordinacion">
+          <option value="">— Sin coordinación —</option>
+          {% for c in coordinaciones %}
+          <option value="{{ c.pk }}" {% if datos.coordinacion == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.nombre }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Fecha autorización tratamiento de datos</label>
+        <input name="autorizacion_datos_fecha" type="date" value="{{ datos.autorizacion_datos_fecha|default:'' }}">
+      </div>
+    </div>
+    <div style="display:flex;gap:.75rem;margin-top:.5rem">
+      <button type="submit" class="btn btn-primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v14a2 2 0 0 1-2 2z"/><polyline points="17,21 17,13 7,13 7,21"/><polyline points="7,3 7,8 15,8"/></svg>
+        Guardar aprendiz
+      </button>
+      <a href="{% url 'web:buscar_aprendiz' %}" class="btn btn-secondary">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Indicadores · Psicosocial SENA{% endblock %}
+{% block page_title %}Panel de Indicadores{% endblock %}
+{% block page_sub %}Estadísticas de atenciones y seguimientos{% endblock %}
+
+{% block content %}
+<!-- Filtros -->
+<div class="card" style="margin-bottom:1.5rem">
+  <form method="get" style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:flex-end">
+    <div class="form-group" style="flex:1;min-width:140px;margin:0">
+      <label>Desde</label>
+      <input name="desde" type="date" value="{{ desde }}">
+    </div>
+    <div class="form-group" style="flex:1;min-width:140px;margin:0">
+      <label>Hasta</label>
+      <input name="hasta" type="date" value="{{ hasta }}">
+    </div>
+    <button type="submit" class="btn btn-primary">Filtrar</button>
+    {% if desde or hasta %}<a href="{% url 'web:indicadores' %}" class="btn btn-secondary">Limpiar</a>{% endif %}
+  </form>
+</div>
+
+<!-- Por profesional -->
+<h2 style="margin-bottom:.75rem">Atenciones por profesional</h2>
+<div class="card" style="margin-bottom:1.5rem">
+  {% if por_profesional %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Profesional</th><th style="text-align:right">Atenciones</th><th style="width:40%">Distribución</th></tr></thead>
+      <tbody>
+        {% for r in por_profesional %}
+        <tr>
+          <td><strong>{{ r.profesional_nombre }}</strong></td>
+          <td style="text-align:right"><span class="chip chip-verde">{{ r.total_atenciones }}</span></td>
+          <td>
+            <div style="background:#e8f5e0;border-radius:999px;height:8px;overflow:hidden">
+              <div style="background:#39A900;height:100%;border-radius:999px;width:{{ r.total_atenciones }}0%;max-width:100%"></div>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p style="color:#aaa;text-align:center;padding:1rem">Sin datos para el período seleccionado.</p>{% endif %}
+</div>
+
+<!-- Por coordinación -->
+<h2 style="margin-bottom:.75rem">Atenciones por coordinación</h2>
+<div class="card" style="margin-bottom:1.5rem">
+  {% if por_coordinacion %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Coordinación</th><th style="text-align:right">Atenciones</th><th style="text-align:right">Aprendices distintos</th></tr></thead>
+      <tbody>
+        {% for r in por_coordinacion %}
+        <tr>
+          <td><strong>{{ r.coordinacion_nombre|default:"Sin coordinación" }}</strong></td>
+          <td style="text-align:right"><span class="chip chip-verde">{{ r.total_atenciones }}</span></td>
+          <td style="text-align:right"><span class="chip chip-azul">{{ r.aprendices_distintos }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p style="color:#aaa;text-align:center;padding:1rem">Sin datos para el período seleccionado.</p>{% endif %}
+</div>
+
+<!-- Por mes -->
+<h2 style="margin-bottom:.75rem">Atenciones por mes</h2>
+<div class="card" style="margin-bottom:1.5rem">
+  {% if por_periodo %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Mes</th><th style="text-align:right">Total atenciones</th></tr></thead>
+      <tbody>
+        {% for r in por_periodo %}
+        <tr>
+          <td>{{ r.periodo }}</td>
+          <td style="text-align:right"><span class="chip chip-amarillo">{{ r.total_atenciones }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p style="color:#aaa;text-align:center;padding:1rem">Sin datos para el período seleccionado.</p>{% endif %}
+</div>
+
+<!-- Sección IA -->
+<div id="ai-section" class="ai-card" style="margin-top:2rem">
+  <div class="ai-badge">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+    Próximamente · En desarrollo
+  </div>
+  <h2 style="color:#fff;font-size:1.3rem;margin-bottom:.5rem">Asistente Inteligente de Bienestar</h2>
+  <p style="color:rgba(255,255,255,.7);font-size:.88rem;max-width:560px">
+    Una herramienta de apoyo para los profesionales psicosociales. La IA no diagnostica ni reemplaza decisiones profesionales — ayuda a organizar, resumir y visualizar información de manera más eficiente.
+  </p>
+  <div class="ai-features">
+    <div class="ai-feature">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+      Resumir registros y seguimientos autorizados
+    </div>
+    <div class="ai-feature">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      Búsqueda por lenguaje natural
+    </div>
+    <div class="ai-feature">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Generación de reportes estadísticos
+    </div>
+    <div class="ai-feature">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+      Identificar seguimientos pendientes
+    </div>
+  </div>
+  <p style="color:rgba(255,255,255,.45);font-size:.75rem;margin-top:1.25rem">⚠ Esta sección es una propuesta. La confidencialidad y protección de datos está garantizada en todo momento.</p>
+</div>
+{% endblock %}

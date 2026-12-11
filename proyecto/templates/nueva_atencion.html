@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Nueva Atención · Psicosocial SENA{% endblock %}
+{% block page_title %}Registrar Atención{% endblock %}
+{% block page_sub %}Documenta la atención psicosocial al aprendiz{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:720px">
+  <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:1.5rem">
+    <div style="width:44px;height:44px;border-radius:12px;background:var(--verde-claro);display:flex;align-items:center;justify-content:center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#39A900" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+    </div>
+    <div>
+      <div style="font-weight:700;color:#2c3e50">Nueva atención psicosocial</div>
+      <div style="font-size:.8rem;color:#6c757d">El profesional responsable se toma automáticamente del usuario autenticado.</div>
+    </div>
+  </div>
+
+  {% if errores %}
+  <div class="alert alert-error">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+    <div>{% for campo, msgs in errores.items %}<strong>{{ campo }}:</strong> {% for m in msgs %}{{ m }} {% endfor %}<br>{% endfor %}</div>
+  </div>
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Aprendiz *</label>
+        <select name="aprendiz" required>
+          <option value="">— Selecciona un aprendiz —</option>
+          {% for a in aprendices %}
+          <option value="{{ a.pk }}" {% if datos.aprendiz == a.pk|stringformat:"s" %}selected{% endif %}>
+            {{ a.apellidos }}, {{ a.nombres }} ({{ a.tipo_documento }} {{ a.numero_documento }})
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Coordinación</label>
+        <select name="coordinacion">
+          <option value="">— Sin coordinación —</option>
+          {% for c in coordinaciones %}
+          <option value="{{ c.pk }}" {% if datos.coordinacion == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.nombre }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Fecha de atención *</label>
+        <input name="fecha" type="date" required value="{{ datos.fecha|default:hoy }}" max="{{ hoy }}">
+      </div>
+      <div class="form-group full">
+        <label>Motivo de consulta *</label>
+        <input name="motivo_consulta" type="text" required maxlength="300" placeholder="Describe brevemente el motivo de la consulta…" value="{{ datos.motivo_consulta|default:'' }}">
+      </div>
+      <div class="form-group full">
+        <label>Observaciones</label>
+        <textarea name="observaciones" placeholder="Notas, intervenciones realizadas, compromisos adquiridos…">{{ datos.observaciones|default:'' }}</textarea>
+      </div>
+    </div>
+    <div style="display:flex;gap:.75rem;margin-top:.5rem">
+      <button type="submit" class="btn btn-primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v14a2 2 0 0 1-2 2z"/><polyline points="17,21 17,13 7,13 7,21"/><polyline points="7,3 7,8 15,8"/></svg>
+        Guardar atención
+      </button>
+      <a href="{% url 'web:buscar_aprendiz' %}" class="btn btn-secondary">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

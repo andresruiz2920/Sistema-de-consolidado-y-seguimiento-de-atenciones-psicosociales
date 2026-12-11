@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{% if usuario %}Editar Usuario{% else %}Nuevo Usuario{% endif %} · Psicosocial SENA{% endblock %}
+{% block page_title %}{% if usuario %}Editar Usuario{% else %}Nuevo Usuario{% endif %}{% endblock %}
+{% block page_sub %}Gestiona el acceso y rol del usuario{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:520px">
+  {% if errores %}
+  <div class="alert alert-error">
+    <div>{% for campo, msgs in errores.items %}<strong>{{ campo }}:</strong> {% for m in msgs %}{{ m }} {% endfor %}<br>{% endfor %}</div>
+  </div>
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+    {% if not usuario %}
+    <div class="form-group">
+      <label>Nombre de usuario *</label>
+      <input name="username" type="text" required value="{{ datos.username|default:'' }}" placeholder="usuario.apellido">
+    </div>
+    <div class="form-group">
+      <label>Contraseña *</label>
+      <input name="password" type="password" required minlength="8" placeholder="Mínimo 8 caracteres">
+    </div>
+    {% endif %}
+    <div class="form-group">
+      <label>Nombre completo *</label>
+      <input name="nombre_completo" type="text" required value="{{ datos.nombre_completo|default:usuario.nombre_completo|default:'' }}" placeholder="Nombre y apellidos">
+    </div>
+    <div class="form-group">
+      <label>Rol *</label>
+      <select name="rol" required>
+        <option value="">— Selecciona un rol —</option>
+        <option value="PROFESIONAL" {% if datos.rol == "PROFESIONAL" or usuario.rol == "PROFESIONAL" %}selected{% endif %}>Profesional psicosocial</option>
+        <option value="COORDINADOR" {% if datos.rol == "COORDINADOR" or usuario.rol == "COORDINADOR" %}selected{% endif %}>Coordinador/a</option>
+        <option value="ADMIN" {% if datos.rol == "ADMIN" or usuario.rol == "ADMIN" %}selected{% endif %}>Administrador/a</option>
+      </select>
+    </div>
+    {% if usuario %}
+    <div class="form-group">
+      <label style="display:flex;align-items:center;gap:.6rem;cursor:pointer;font-weight:500">
+        <input name="is_active" type="checkbox" value="1" {% if usuario.is_active %}checked{% endif %} style="width:auto;accent-color:#39A900">
+        Usuario activo
+      </label>
+    </div>
+    {% endif %}
+    <div style="display:flex;gap:.75rem;margin-top:.75rem">
+      <button type="submit" class="btn btn-primary">Guardar</button>
+      <a href="{% url 'web:usuarios' %}" class="btn btn-secondary">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

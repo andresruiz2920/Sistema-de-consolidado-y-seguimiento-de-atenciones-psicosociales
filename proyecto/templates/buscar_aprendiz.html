@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Buscar Aprendiz · Psicosocial SENA{% endblock %}
+{% block page_title %}Buscar Aprendiz{% endblock %}
+{% block page_sub %}Consulta el historial y antecedentes de cada aprendiz{% endblock %}
+
+{% block content %}
+<div class="card card-verde" style="display:flex;align-items:center;gap:1.5rem;margin-bottom:1.5rem">
+  <div style="flex:1">
+    <h1 style="margin-bottom:.35rem">Busca un aprendiz</h1>
+    <p style="color:#5a6a7a;font-size:.9rem">Escribe el nombre o número de documento para encontrar a un aprendiz y consultar su historial de atenciones.</p>
+  </div>
+  <a href="{% url 'web:nuevo_aprendiz' %}" class="btn btn-primary">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+    Registrar aprendiz
+  </a>
+</div>
+
+<div class="card">
+  <form method="get" class="search-bar" style="margin-bottom:{% if aprendices is not None %}1.25rem{% else %}0{% endif %}">
+    <input name="q" type="text" placeholder="🔍  Nombre o número de documento…" value="{{ q }}" style="font-size:1rem;padding:.75rem 1.1rem">
+    <button type="submit" class="btn btn-primary">Buscar</button>
+  </form>
+
+  {% if aprendices is not None %}
+    {% if aprendices %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Documento</th>
+            <th>Nombre</th>
+            <th>Programa</th>
+            <th>Coordinación</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in aprendices %}
+          <tr>
+            <td><span class="chip chip-gris">{{ a.tipo_documento }} {{ a.numero_documento }}</span></td>
+            <td><strong>{{ a.apellidos }}, {{ a.nombres }}</strong></td>
+            <td>{{ a.programa|default:"—" }}</td>
+            <td>{{ a.coordinacion|default:"—" }}</td>
+            <td style="display:flex;gap:.5rem;flex-wrap:wrap">
+              <a href="{% url 'web:historial' a.pk %}" class="btn btn-primary btn-sm">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                Historial
+              </a>
+              <a href="{% url 'web:nueva_atencion' %}?aprendiz={{ a.pk }}" class="btn btn-outline btn-sm">+ Atención</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:2.5rem 1rem">
+      <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#c8d8b8" stroke-width="1.5" style="margin-bottom:.75rem"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <p style="color:#aaa;font-size:.95rem">No se encontraron aprendices con "<strong>{{ q }}</strong>".</p>
+      <a href="{% url 'web:nuevo_aprendiz' %}" class="btn btn-primary" style="margin-top:1rem">Registrar nuevo aprendiz</a>
+    </div>
+    {% endif %}
+  {% else %}
+  <div style="text-align:center;padding:2rem 1rem;color:#aaa">
+    <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#c8d8b8" stroke-width="1.5" style="margin-bottom:.75rem;display:block;margin-left:auto;margin-right:auto"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    <p style="font-size:.9rem">Escribe un nombre o documento para comenzar la búsqueda.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

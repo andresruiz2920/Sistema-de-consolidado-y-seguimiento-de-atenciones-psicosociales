@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Usuarios · Psicosocial SENA{% endblock %}
+{% block page_title %}Gestión de Usuarios{% endblock %}
+{% block page_sub %}Administra los perfiles y permisos del sistema{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:.75rem">
+  <div>
+    <h1 style="margin-bottom:.2rem">Usuarios registrados</h1>
+    <p style="color:#6c757d;font-size:.88rem">{{ usuarios|length }} usuario{{ usuarios|length|pluralize }} en el sistema</p>
+  </div>
+  <a href="{% url 'web:nuevo_usuario' %}" class="btn btn-primary">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+    Nuevo usuario
+  </a>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Nombre completo</th>
+          <th>Usuario</th>
+          <th>Rol</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in usuarios %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:.7rem">
+              <div style="width:34px;height:34px;border-radius:50%;background:var(--verde-claro);display:flex;align-items:center;justify-content:center;font-weight:700;color:#2d8600;font-size:.85rem;flex-shrink:0">
+                {{ u.nombre_completo|first|upper }}
+              </div>
+              <strong>{{ u.nombre_completo }}</strong>
+            </div>
+          </td>
+          <td style="color:#6c757d;font-size:.88rem">{{ u.username }}</td>
+          <td>
+            {% if u.rol == "ADMIN" %}<span class="chip chip-azul">Administrador</span>
+            {% elif u.rol == "COORDINADOR" %}<span class="chip chip-amarillo">Coordinador</span>
+            {% else %}<span class="chip chip-verde">Profesional</span>{% endif %}
+          </td>
+          <td>
+            {% if u.is_active %}<span class="chip chip-verde">● Activo</span>
+            {% else %}<span class="chip chip-gris">● Inactivo</span>{% endif %}
+          </td>
+          <td>
+            <a href="{% url 'web:editar_usuario' u.pk %}" class="btn btn-secondary btn-sm">Editar</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
